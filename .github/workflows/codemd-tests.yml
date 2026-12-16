@@ -1,6 +1,6 @@
 # Written by CodeMD (codemd.dev) on the metrics branch to run tests.
 name: CodeMD test run
-run-name: CodeMD test run 7680cec00b6f4ee3beb908491f1c4fd4
+run-name: CodeMD test run 2964ce47d0db4c45b677294544ca4079
 'on':
   push:
     branches:
@@ -13,9 +13,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: superset-embedded-sdk
     steps:
     - uses: actions/checkout@v4
       with:
@@ -39,50 +36,36 @@ jobs:
       run: cp -R --remove-destination -- "$RUNNER_TEMP/codemd-test-input/." "$GITHUB_WORKSPACE/"
       id: codemd_setup_3
       continue-on-error: true
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-python@v5
       with:
-        node-version-file: ./superset-embedded-sdk/.nvmrc
-        registry-url: https://registry.npmjs.org
-      id: ci_setup_0
-      continue-on-error: true
-    - uses: actions/setup-node@v4
-      with:
-        node-version: 26.14.0
-      name: CodeMD setup (repository's javascript setup failed)
-      if: ${{ steps.ci_setup_0.outcome == 'failure' }}
-      id: codemd_setup_5
+        python-version: '3.12'
+      id: codemd_setup_4
       continue-on-error: true
     - name: 'CodeMD: install dependencies'
       working-directory: ${{ github.workspace }}
-      shell: bash
-      env:
-        TEST_CWDS: '["superset-frontend"]'
       run: |
-        install() {
-          if [ -f pnpm-lock.yaml ]; then corepack enable && pnpm install --frozen-lockfile
-          elif [ -f yarn.lock ]; then corepack enable && yarn install
-          elif [ -f package-lock.json ]; then npm ci
-          else npm install; fi
-        }
-        if [ -f package.json ] && [ ! -d node_modules ]; then install; fi
-        filters=()
-        while IFS= read -r -d "" folder; do
-          [ -f "$folder/package.json" ] || continue
-          if [ "$folder" != "." ] && [ ! -d "$folder/node_modules" ]; then (cd -- "$folder" && install); fi
-          filters+=(--filter "{./$folder}^...")
-        done < <(node -e 'for (const folder of JSON.parse(process.env.TEST_CWDS)) process.stdout.write(folder + "\0")')
-        if [ -f pnpm-workspace.yaml ] && [ "${#filters[@]}" -gt 0 ]; then
-          corepack enable >/dev/null 2>&1 || true
-          pnpm "${filters[@]}" run --no-bail --if-present build || echo "Building workspace dependencies failed; running the tests anyway."
+        python -m pip install --upgrade pip
+        if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+        for f in requirements-dev.txt requirements_dev.txt requirements-test.txt; do if [ -f "$f" ]; then pip install -r "$f"; fi; done
+        if [ -f pyproject.toml ] || [ -f setup.py ]; then pip install -e ".[test]" || pip install -e ".[dev]" || pip install -e .; fi
+        pip install pytest coverage
+        if [ -d src ] && [ -n "$(find src -maxdepth 2 -name __init__.py -print -quit)" ]; then
+          echo "PYTHONPATH=$PWD/src${PYTHONPATH:+:$PYTHONPATH}" >> "$GITHUB_ENV"
         fi
-      id: codemd_setup_6
+      id: codemd_setup_5
       continue-on-error: true
-    - name: 'CodeMD test 1/1: superset-frontend/packages/superset-ui-core/src/components/Radio/Radio.test.tsx'
+    - name: 'CodeMD test 1/2: tests/unit_tests/models/helpers_test.py'
       working-directory: ${{ github.workspace }}
       run: bash .codemd/run-test.sh 0
       timeout-minutes: 10
       continue-on-error: true
-      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_6.outcome == 'failure') }}
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_4.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure') }}
+    - name: 'CodeMD test 2/2: tests/unit_tests/models/helpers_test.py'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 1
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_4.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure') }}
     - name: 'CodeMD: determine test result'
       if: always()
       working-directory: ${{ github.workspace }}
@@ -95,7 +78,7 @@ jobs:
         fi
         echo "See the CodeMD Impacted Tests check on the source commit for the test results." >> "$GITHUB_STEP_SUMMARY"
       env:
-        CODEMD_SETUP_FAILED: ${{ steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_6.outcome == 'failure' }}
+        CODEMD_SETUP_FAILED: ${{ steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_4.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' }}
     - name: 'CodeMD: keep coverage reports'
       if: always()
       uses: actions/upload-artifact@v4
