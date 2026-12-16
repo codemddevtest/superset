@@ -1,0 +1,106 @@
+# Written by CodeMD (codemd.dev) on the metrics branch to run tests.
+name: CodeMD test run
+run-name: CodeMD test run 7680cec00b6f4ee3beb908491f1c4fd4
+'on':
+  push:
+    branches:
+    - codemd-metrics
+    paths:
+    - .github/workflows/codemd-tests.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: superset-embedded-sdk
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.sha }}
+        path: .codemd-job
+        persist-credentials: false
+      id: codemd_setup_0
+      continue-on-error: true
+    - name: 'CodeMD: stage test inputs'
+      working-directory: ${{ github.workspace }}
+      run: cp -R -- ".codemd-job/.codemd/test-input" "$RUNNER_TEMP/codemd-test-input"
+      id: codemd_setup_1
+      continue-on-error: true
+    - uses: actions/checkout@v4
+      with:
+        ref: f9b69249057ad080de07758d009fda9e2c7edf89
+      id: codemd_setup_2
+      continue-on-error: true
+    - name: 'CodeMD: install test inputs'
+      working-directory: ${{ github.workspace }}
+      run: cp -R --remove-destination -- "$RUNNER_TEMP/codemd-test-input/." "$GITHUB_WORKSPACE/"
+      id: codemd_setup_3
+      continue-on-error: true
+    - uses: actions/setup-node@v4
+      with:
+        node-version-file: ./superset-embedded-sdk/.nvmrc
+        registry-url: https://registry.npmjs.org
+      id: ci_setup_0
+      continue-on-error: true
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 26.14.0
+      name: CodeMD setup (repository's javascript setup failed)
+      if: ${{ steps.ci_setup_0.outcome == 'failure' }}
+      id: codemd_setup_5
+      continue-on-error: true
+    - name: 'CodeMD: install dependencies'
+      working-directory: ${{ github.workspace }}
+      shell: bash
+      env:
+        TEST_CWDS: '["superset-frontend"]'
+      run: |
+        install() {
+          if [ -f pnpm-lock.yaml ]; then corepack enable && pnpm install --frozen-lockfile
+          elif [ -f yarn.lock ]; then corepack enable && yarn install
+          elif [ -f package-lock.json ]; then npm ci
+          else npm install; fi
+        }
+        if [ -f package.json ] && [ ! -d node_modules ]; then install; fi
+        filters=()
+        while IFS= read -r -d "" folder; do
+          [ -f "$folder/package.json" ] || continue
+          if [ "$folder" != "." ] && [ ! -d "$folder/node_modules" ]; then (cd -- "$folder" && install); fi
+          filters+=(--filter "{./$folder}^...")
+        done < <(node -e 'for (const folder of JSON.parse(process.env.TEST_CWDS)) process.stdout.write(folder + "\0")')
+        if [ -f pnpm-workspace.yaml ] && [ "${#filters[@]}" -gt 0 ]; then
+          corepack enable >/dev/null 2>&1 || true
+          pnpm "${filters[@]}" run --no-bail --if-present build || echo "Building workspace dependencies failed; running the tests anyway."
+        fi
+      id: codemd_setup_6
+      continue-on-error: true
+    - name: 'CodeMD test 1/1: superset-frontend/packages/superset-ui-core/src/components/Radio/Radio.test.tsx'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 0
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_6.outcome == 'failure') }}
+    - name: 'CodeMD: determine test result'
+      if: always()
+      working-directory: ${{ github.workspace }}
+      run: |-
+        if [ "$CODEMD_SETUP_FAILED" = true ]; then
+          echo "CODEMD_SETUP_FAILED"
+          echo "::warning::Test setup did not complete. No tests ran."
+        else
+          bash .codemd/run-test.sh finalize
+        fi
+        echo "See the CodeMD Impacted Tests check on the source commit for the test results." >> "$GITHUB_STEP_SUMMARY"
+      env:
+        CODEMD_SETUP_FAILED: ${{ steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_6.outcome == 'failure' }}
+    - name: 'CodeMD: keep coverage reports'
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: codemd-coverage-reports
+        path: codemd-reports
+        if-no-files-found: ignore
+        retention-days: 90

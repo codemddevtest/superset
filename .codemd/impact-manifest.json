@@ -1,0 +1,69 @@
+{
+  "base_sha": "a7cfda2ee52ebaa6fa35d48d804be8d10801323f",
+  "change_source": "compare",
+  "changed_component_count": 3,
+  "changed_components": [
+    "superset",
+    "superset-frontend",
+    "tests"
+  ],
+  "changed_file_count": 4,
+  "changed_function_count": 2,
+  "changed_functions": [
+    "superset.models.helpers.ImportExportMixin.find_existing_from_dict",
+    "superset.models.helpers.ImportExportMixin.import_from_dict"
+  ],
+  "deploy_targets": [],
+  "head_sha": "f9b69249057ad080de07758d009fda9e2c7edf89",
+  "impacted_test_count": 2,
+  "impacted_tests": [
+    "superset-frontend/packages/superset-ui-core/src/components/Radio/Radio.test.tsx",
+    "tests/unit_tests/models/helpers_test.py"
+  ],
+  "lists_truncated": false,
+  "reason": "Some changed source files have no confirmed impacted test; run the repository's full test suite.",
+  "requires_full_suite": true,
+  "schema_version": 1,
+  "test_selection": [
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/packages/superset-ui-core/src/components/Radio/Radio.test.tsx"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/packages/superset-ui-core/src/components/Radio/Radio.test.tsx"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset/models/helpers.py"
+      ],
+      "changed_files_truncated": false,
+      "language": "python",
+      "selected_by": [
+        "name_scan"
+      ],
+      "test_file": "tests/unit_tests/models/helpers_test.py"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "tests/unit_tests/models/helpers_test.py"
+      ],
+      "changed_files_truncated": false,
+      "language": "python",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "tests/unit_tests/models/helpers_test.py"
+    }
+  ],
+  "unresolved_file_count": 1,
+  "unresolved_files": [
+    "superset-frontend/packages/superset-ui-core/src/components/Radio/index.tsx"
+  ]
+}
