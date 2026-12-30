@@ -1,0 +1,239 @@
+# Written by CodeMD (codemd.dev) on a short-lived codemd-run tag to run tests.
+name: CodeMD test run
+run-name: CodeMD test run c4c0cba30e5e4b98922f534f3ca7e7cf
+'on':
+  push:
+    tags:
+    - codemd-run-*
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: superset-embedded-sdk
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        ref: ${{ github.sha }}
+        path: .codemd-job
+        persist-credentials: false
+      id: codemd_setup_0
+      continue-on-error: true
+    - name: 'CodeMD: stage test inputs'
+      working-directory: ${{ github.workspace }}
+      run: cp -R -- ".codemd-job/.codemd/test-input" "$RUNNER_TEMP/codemd-test-input"
+      id: codemd_setup_1
+      continue-on-error: true
+    - uses: actions/checkout@v5
+      with:
+        ref: f71ae6ca1f81538adf8e252d7665184d05ac7a98
+      id: codemd_setup_2
+      continue-on-error: true
+    - name: 'CodeMD: install test inputs'
+      working-directory: ${{ github.workspace }}
+      run: cp -R --remove-destination -- "$RUNNER_TEMP/codemd-test-input/." "$GITHUB_WORKSPACE/"
+      id: codemd_setup_3
+      continue-on-error: true
+    - uses: actions/setup-node@v5
+      with:
+        package-manager-cache: false
+        node-version-file: ./superset-embedded-sdk/.nvmrc
+        registry-url: https://registry.npmjs.org
+      id: ci_setup_0
+      continue-on-error: true
+    - uses: actions/setup-node@v5
+      with:
+        node-version: 26.14.0
+        package-manager-cache: false
+      name: CodeMD setup (repository's javascript setup failed)
+      if: ${{ steps.ci_setup_0.outcome == 'failure' }}
+      id: codemd_setup_5
+      continue-on-error: true
+    - name: 'CodeMD: CI step: npm ci'
+      continue-on-error: true
+      timeout-minutes: 8
+      working-directory: ${{ github.workspace }}/superset-embedded-sdk
+      shell: bash
+      run: npm ci
+    - name: 'CodeMD: install dependencies'
+      working-directory: ${{ github.workspace }}
+      shell: bash
+      env:
+        TEST_CWDS: '["superset-frontend"]'
+      run: |
+        install() {
+          if [ -f pnpm-lock.yaml ]; then corepack enable && pnpm install --frozen-lockfile
+          elif [ -f yarn.lock ]; then corepack enable && yarn install
+          elif [ -f package-lock.json ]; then npm ci
+          else npm install; fi
+        }
+        if [ -f package.json ] && [ ! -d node_modules ]; then install; fi
+        filters=()
+        while IFS= read -r -d "" folder; do
+          [ -f "$folder/package.json" ] || continue
+          if [ "$folder" != "." ] && [ ! -d "$folder/node_modules" ]; then (cd -- "$folder" && install); fi
+          filters+=(--filter "{./$folder}^...")
+        done < <(node -e 'for (const folder of JSON.parse(process.env.TEST_CWDS)) process.stdout.write(folder + "\0")')
+        if [ -f pnpm-workspace.yaml ] && [ "${#filters[@]}" -gt 0 ]; then
+          corepack enable >/dev/null 2>&1 || true
+          pnpm "${filters[@]}" run --no-bail --if-present build || echo "Building workspace dependencies failed; running the tests anyway."
+        elif [ -f package.json ] && grep -q '"workspaces"' package.json; then
+          node - <<'CODEMD_BUILD_DEPS' || echo "Building workspace dependencies failed; running the tests anyway."
+        const fs = require("fs"), path = require("path"), { execSync } = require("child_process");
+        const root = fs.realpathSync("."), seen = new Set();
+        const read = (dir) => { try { return JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")); } catch { return null; } };
+        const pick = (v) => typeof v === "string" ? v : (v && typeof v === "object" ? pick(v.import ?? v.require ?? v.default ?? v.node ?? Object.values(v)[0]) : null);
+        const entryMissing = (dir, pkg) => {
+          const files = [pkg.main, pkg.module, pick(pkg.exports && typeof pkg.exports === "object" && "." in pkg.exports ? pkg.exports["."] : pkg.exports)];
+          return files.some((file) => typeof file === "string" && !file.includes("*") && !fs.existsSync(path.join(dir, file)));
+        };
+        const linked = (folder, name) => {
+          for (const base of [folder, root]) { try { return fs.realpathSync(path.join(base, "node_modules", name)); } catch {} }
+          return null;
+        };
+        const build = (folder) => {
+          const pkg = read(folder);
+          if (!pkg) return;
+          for (const name of Object.keys({ ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies })) {
+            const dir = linked(folder, name);
+            if (!dir || !dir.startsWith(root + path.sep) || dir.split(path.sep).includes("node_modules") || seen.has(dir)) continue;
+            seen.add(dir);
+            build(dir);
+            const dep = read(dir);
+            if (dep && dep.scripts && dep.scripts.build && entryMissing(dir, dep)) {
+              console.log("CodeMD: building workspace package " + name + " (its entry file isn't built yet)");
+              try { execSync("npm run build", { cwd: dir, stdio: "inherit" }); } catch { console.log("CodeMD: building " + name + " failed"); }
+            }
+          }
+        };
+        for (const folder of JSON.parse(process.env.TEST_CWDS)) build(path.resolve(folder));
+        CODEMD_BUILD_DEPS
+        fi
+      id: codemd_setup_7
+      continue-on-error: true
+    - name: 'CodeMD test 1/17: superset-frontend/packages/superset-core/src/components/CodeSyntaxHighlighter/inde'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 0
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure') }}
+    - name: 'CodeMD test 2/17: superset-frontend/packages/superset-core/src/components/Dropdown/Dropdown.test.tsx'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 1
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure') }}
+    - name: 'CodeMD test 3/17: superset-frontend/packages/superset-core/src/components/Menu/Menu.test.tsx'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 2
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure') }}
+    - name: 'CodeMD test 4/17: superset-frontend/packages/superset-core/src/components/Modal/Modal.resize.test.ts'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 3
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure') }}
+    - name: 'CodeMD test 5/17: superset-frontend/packages/superset-core/src/components/Modal/Modal.test.tsx'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 4
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure') }}
+    - name: 'CodeMD test 6/17: superset-frontend/packages/superset-core/src/components/Table/Table.test.tsx'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 5
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure') }}
+    - name: 'CodeMD test 7/17: superset-frontend/packages/superset-core/src/components/Tabs/Tabs.test.tsx'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 6
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure') }}
+    - name: 'CodeMD test 8/17: superset-frontend/packages/superset-ui-core/src/components/Dropdown/Dropdown.test.'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 7
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure') }}
+    - name: 'CodeMD test 9/17: superset-frontend/packages/superset-ui-core/src/components/Menu/Menu.test.tsx'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 8
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure') }}
+    - name: 'CodeMD test 10/17: superset-frontend/packages/superset-ui-core/src/components/Table/Table.test.tsx'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 9
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure') }}
+    - name: 'CodeMD test 11/17: superset-frontend/packages/superset-ui-core/src/components/Table/VirtualTable.tes'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 10
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure') }}
+    - name: 'CodeMD test 12/17: superset-frontend/plugins/plugin-chart-echarts/test/Heatmap/transformProps.test.t'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 11
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure') }}
+    - name: 'CodeMD test 13/17: superset-frontend/plugins/plugin-chart-table/test/TableChart.test.tsx'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 12
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure') }}
+    - name: 'CodeMD test 14/17: superset-frontend/src/explore/components/controls/SemanticRequestView.test.tsx'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 13
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure') }}
+    - name: 'CodeMD test 15/17: superset-frontend/src/features/home/SubMenu.test.tsx'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 14
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure') }}
+    - name: 'CodeMD test 16/17: superset-frontend/src/pages/AnnotationLayerList/AnnotationLayerList.test.tsx'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 15
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure') }}
+    - name: 'CodeMD test 17/17: superset-frontend/src/pages/TaskList/TaskList.test.tsx'
+      working-directory: ${{ github.workspace }}
+      run: bash .codemd/run-test.sh 16
+      timeout-minutes: 10
+      continue-on-error: true
+      if: ${{ !(steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure') }}
+    - name: 'CodeMD: determine test result'
+      if: always()
+      working-directory: ${{ github.workspace }}
+      run: |-
+        if [ "$CODEMD_SETUP_FAILED" = true ]; then
+          echo "CODEMD_SETUP_FAILED"
+          echo "::warning::Test setup did not complete. No tests ran."
+        else
+          bash .codemd/run-test.sh finalize
+        fi
+        echo "See the CodeMD Impacted Tests check on the source commit for the test results." >> "$GITHUB_STEP_SUMMARY"
+      env:
+        CODEMD_SETUP_FAILED: ${{ steps.codemd_setup_0.outcome == 'failure' || steps.codemd_setup_1.outcome == 'failure' || steps.codemd_setup_2.outcome == 'failure' || steps.codemd_setup_3.outcome == 'failure' || steps.codemd_setup_5.outcome == 'failure' || steps.codemd_setup_7.outcome == 'failure' }}
+    - name: 'CodeMD: keep coverage reports'
+      if: always()
+      uses: actions/upload-artifact@v6
+      with:
+        name: codemd-coverage-reports
+        path: codemd-reports
+        if-no-files-found: ignore
+        retention-days: 90

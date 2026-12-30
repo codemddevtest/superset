@@ -1,0 +1,372 @@
+{
+  "base_sha": "8d35312cc61daf27ec526f873c8a504d89e0de54",
+  "change_source": "compare",
+  "changed_component_count": 6,
+  "changed_components": [
+    "[root]",
+    "docs",
+    "superset",
+    "superset-embedded-sdk",
+    "superset-frontend",
+    "tests"
+  ],
+  "changed_file_count": 117,
+  "changed_function_count": 26,
+  "changed_functions": [
+    "Modal.handleOnHide",
+    "Modal.onDragStart",
+    "StorybookWrapper.getComponentRegistry",
+    "TableCollection.stories.SizedTable",
+    "Tag.stories.Render",
+    "index.CodeSyntaxHighlighterProps",
+    "index.FullSQLEditorPlaceholder",
+    "index.HorizontalDots",
+    "index.HostVirtualTable",
+    "index.NoAnimationDropdown",
+    "index.TableProps",
+    "index.TableSize",
+    "index.TabsProps",
+    "index.TaskList",
+    "index.loadLanguage",
+    "superset.daos.dataset.DatasetDAO.hard_delete",
+    "superset.db_engine_specs.impala.ImpalaEngineSpec.epoch_ms_to_dttm",
+    "superset.db_engine_specs.impala.ImpalaEngineSpec.epoch_us_to_dttm",
+    "superset.security.manager._dashboard_allowed_extras_sql",
+    "superset.security.manager._query_has_novel_extras",
+    "superset.security.manager._saved_sql_expressions",
+    "superset.security.manager.query_context_modified",
+    "types.IconOrientation",
+    "types.ModalProps",
+    "types.NoAnimationDropdownProps",
+    "types.StyledModalProps"
+  ],
+  "deploy_targets": [],
+  "head_sha": "f71ae6ca1f81538adf8e252d7665184d05ac7a98",
+  "impacted_test_count": 20,
+  "impacted_tests": [
+    "superset-frontend/packages/superset-core/src/components/CodeSyntaxHighlighter/index.test.tsx",
+    "superset-frontend/packages/superset-core/src/components/Dropdown/Dropdown.test.tsx",
+    "superset-frontend/packages/superset-core/src/components/Menu/Menu.test.tsx",
+    "superset-frontend/packages/superset-core/src/components/Modal/Modal.resize.test.tsx",
+    "superset-frontend/packages/superset-core/src/components/Modal/Modal.test.tsx",
+    "superset-frontend/packages/superset-core/src/components/Table/Table.test.tsx",
+    "superset-frontend/packages/superset-core/src/components/Tabs/Tabs.test.tsx",
+    "superset-frontend/packages/superset-ui-core/src/components/Dropdown/Dropdown.test.tsx",
+    "superset-frontend/packages/superset-ui-core/src/components/Menu/Menu.test.tsx",
+    "superset-frontend/packages/superset-ui-core/src/components/Table/Table.test.tsx",
+    "superset-frontend/packages/superset-ui-core/src/components/Table/VirtualTable.test.tsx",
+    "superset-frontend/plugins/plugin-chart-echarts/test/Heatmap/transformProps.test.ts",
+    "superset-frontend/plugins/plugin-chart-table/test/TableChart.test.tsx",
+    "superset-frontend/src/explore/components/controls/SemanticRequestView.test.tsx",
+    "superset-frontend/src/features/home/SubMenu.test.tsx",
+    "superset-frontend/src/pages/AnnotationLayerList/AnnotationLayerList.test.tsx",
+    "superset-frontend/src/pages/TaskList/TaskList.test.tsx",
+    "tests/integration_tests/security/guest_token_security_tests.py",
+    "tests/unit_tests/charts/test_schemas.py",
+    "tests/unit_tests/connectors/sqla/rls_reaches_every_table_test.py"
+  ],
+  "lists_truncated": false,
+  "reason": "Some changed source files have no confirmed impacted test.",
+  "requires_full_suite": true,
+  "schema_version": 1,
+  "test_selection": [
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/packages/superset-core/src/components/CodeSyntaxHighlighter/index.test.tsx"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/packages/superset-core/src/components/CodeSyntaxHighlighter/index.test.tsx"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/packages/superset-core/src/components/Dropdown/Dropdown.test.tsx"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/packages/superset-core/src/components/Dropdown/Dropdown.test.tsx"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/packages/superset-core/src/components/Menu/Menu.test.tsx"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/packages/superset-core/src/components/Menu/Menu.test.tsx"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/packages/superset-core/src/components/Modal/Modal.resize.test.tsx"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/packages/superset-core/src/components/Modal/Modal.resize.test.tsx"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/packages/superset-core/src/components/Modal/Modal.test.tsx"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/packages/superset-core/src/components/Modal/Modal.test.tsx"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/packages/superset-core/src/components/Table/Table.test.tsx"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/packages/superset-core/src/components/Table/Table.test.tsx"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/packages/superset-core/src/components/Tabs/Tabs.test.tsx"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/packages/superset-core/src/components/Tabs/Tabs.test.tsx"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/packages/superset-ui-core/src/components/Dropdown/Dropdown.test.tsx"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/packages/superset-ui-core/src/components/Dropdown/Dropdown.test.tsx"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/packages/superset-ui-core/src/components/Menu/Menu.test.tsx"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/packages/superset-ui-core/src/components/Menu/Menu.test.tsx"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/packages/superset-ui-core/src/components/Table/Table.test.tsx"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/packages/superset-ui-core/src/components/Table/Table.test.tsx"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/packages/superset-ui-core/src/components/Table/VirtualTable.test.tsx"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/packages/superset-ui-core/src/components/Table/VirtualTable.test.tsx"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/plugins/plugin-chart-echarts/test/Heatmap/transformProps.test.ts"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/plugins/plugin-chart-echarts/test/Heatmap/transformProps.test.ts"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/plugins/plugin-chart-table/test/TableChart.test.tsx"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/plugins/plugin-chart-table/test/TableChart.test.tsx"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/src/explore/components/controls/SemanticRequestView.test.tsx"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/src/explore/components/controls/SemanticRequestView.test.tsx"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/src/features/home/SubMenu.test.tsx"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/src/features/home/SubMenu.test.tsx"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/src/pages/AnnotationLayerList/AnnotationLayerList.test.tsx"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/src/pages/AnnotationLayerList/AnnotationLayerList.test.tsx"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "superset-frontend/src/pages/TaskList/TaskList.test.tsx"
+      ],
+      "changed_files_truncated": false,
+      "language": "javascript",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "superset-frontend/src/pages/TaskList/TaskList.test.tsx"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "tests/integration_tests/security/guest_token_security_tests.py"
+      ],
+      "changed_files_truncated": false,
+      "language": "python",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "tests/integration_tests/security/guest_token_security_tests.py"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "tests/unit_tests/charts/test_schemas.py"
+      ],
+      "changed_files_truncated": false,
+      "language": "python",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "tests/unit_tests/charts/test_schemas.py"
+    },
+    {
+      "changed_file_count": 1,
+      "changed_files": [
+        "tests/unit_tests/connectors/sqla/rls_reaches_every_table_test.py"
+      ],
+      "changed_files_truncated": false,
+      "language": "python",
+      "selected_by": [
+        "changed_test"
+      ],
+      "test_file": "tests/unit_tests/connectors/sqla/rls_reaches_every_table_test.py"
+    }
+  ],
+  "unresolved_file_count": 55,
+  "unresolved_files": [
+    "docs/scripts/generate-if-changed.mjs",
+    "docs/scripts/generate-superset-components.mjs",
+    "docs/src/components/StorybookWrapper.jsx",
+    "superset-frontend/packages/superset-core/src/components/CodeSyntaxHighlighter/index.tsx",
+    "superset-frontend/packages/superset-core/src/components/Dropdown/index.tsx",
+    "superset-frontend/packages/superset-core/src/components/Dropdown/types.ts",
+    "superset-frontend/packages/superset-core/src/components/Menu/index.tsx",
+    "superset-frontend/packages/superset-core/src/components/Modal/Modal.tsx",
+    "superset-frontend/packages/superset-core/src/components/Modal/index.ts",
+    "superset-frontend/packages/superset-core/src/components/Modal/types.ts",
+    "superset-frontend/packages/superset-core/src/components/Table/index.tsx",
+    "superset-frontend/packages/superset-core/src/components/Tabs/index.tsx",
+    "superset-frontend/packages/superset-core/src/components/index.ts",
+    "superset-frontend/packages/superset-core/src/utils/copy.ts",
+    "superset-frontend/packages/superset-core/src/utils/index.ts",
+    "superset-frontend/packages/superset-core/types/react-syntax-highlighter.d.ts",
+    "superset-frontend/packages/superset-ui-core/src/components/AsyncAceEditor/index.tsx",
+    "superset-frontend/packages/superset-ui-core/src/components/CodeSyntaxHighlighter/index.tsx",
+    "superset-frontend/packages/superset-ui-core/src/components/Dropdown/index.tsx",
+    "superset-frontend/packages/superset-ui-core/src/components/Dropdown/types.ts",
+    "superset-frontend/packages/superset-ui-core/src/components/Grid/Grid.stories.tsx",
+    "superset-frontend/packages/superset-ui-core/src/components/Menu/index.tsx",
+    "superset-frontend/packages/superset-ui-core/src/components/Modal/Modal.tsx",
+    "superset-frontend/packages/superset-ui-core/src/components/Modal/types.ts",
+    "superset-frontend/packages/superset-ui-core/src/components/Table/index.tsx",
+    "superset-frontend/packages/superset-ui-core/src/components/TableCollection/TableCollection.stories.tsx",
+    "superset-frontend/packages/superset-ui-core/src/components/Tabs/Tabs.tsx",
+    "superset-frontend/packages/superset-ui-core/src/utils/copy.ts",
+    "superset-frontend/playwright/tests/mobile/mobile-dashboard.spec.ts",
+    "superset-frontend/plugins/plugin-chart-echarts/src/Heatmap/transformProps.ts",
+    "superset-frontend/plugins/plugin-chart-table/src/DataTable/types/react-table.d.ts",
+    "superset-frontend/plugins/plugin-chart-table/src/TableChart.tsx",
+    "superset-frontend/src/components/Tag/Tag.stories.tsx",
+    "superset-frontend/src/features/home/SubMenu.tsx",
+    "superset-frontend/src/features/subjects/SubjectPicker/SubjectPicker.stories.tsx",
+    "superset-frontend/src/pages/AnnotationLayerList/index.tsx",
+    "superset-frontend/src/pages/AnnotationList/index.tsx",
+    "superset-frontend/src/pages/TaskList/index.tsx",
+    "superset/charts/schemas.py",
+    "superset/daos/dataset.py",
+    "superset/db_engine_specs/impala.py",
+    "superset/security/manager.py",
+    "superset/utils/pandas_postprocessing/resample.py",
+    "superset/views/datasource/utils.py",
+    "superset/views/datasource/views.py",
+    "tests/unit_tests/datasets/dao/dao_tests.py",
+    "tests/unit_tests/db_engine_specs/test_impala.py",
+    "tests/unit_tests/pandas_postprocessing/test_resample.py",
+    "tests/unit_tests/security/guest_chartless_terms_test.py",
+    "tests/unit_tests/security/guest_drill_by_predicate_test.py",
+    "tests/unit_tests/security/manager_test.py",
+    "tests/unit_tests/security/test_guest_chartless_sql_extras.py",
+    "tests/unit_tests/security/typed_datasource_access_test.py",
+    "tests/unit_tests/views/datasource/utils_test.py",
+    "tests/unit_tests/views/datasource/views_test.py"
+  ]
+}
