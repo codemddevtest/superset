@@ -1,0 +1,51 @@
+[
+ {
+  "id": "superset/daos/dataset.py::DatasetDAO.hard_delete",
+  "path": "superset/daos/dataset.py",
+  "qualname": "DatasetDAO.hard_delete",
+  "role": "changed",
+  "features": []
+ },
+ {
+  "id": "superset/db_engine_specs/impala.py::ImpalaEngineSpec.epoch_ms_to_dttm",
+  "path": "superset/db_engine_specs/impala.py",
+  "qualname": "ImpalaEngineSpec.epoch_ms_to_dttm",
+  "role": "changed",
+  "features": []
+ },
+ {
+  "id": "superset/db_engine_specs/impala.py::ImpalaEngineSpec.epoch_us_to_dttm",
+  "path": "superset/db_engine_specs/impala.py",
+  "qualname": "ImpalaEngineSpec.epoch_us_to_dttm",
+  "role": "changed",
+  "features": []
+ },
+ {
+  "id": "superset/security/manager.py::_dashboard_allowed_extras_sql",
+  "path": "superset/security/manager.py",
+  "qualname": "_dashboard_allowed_extras_sql",
+  "role": "changed",
+  "features": []
+ },
+ {
+  "id": "superset/security/manager.py::_query_has_novel_extras",
+  "path": "superset/security/manager.py",
+  "qualname": "_query_has_novel_extras",
+  "role": "changed",
+  "features": []
+ },
+ {
+  "id": "superset/security/manager.py::_saved_sql_expressions",
+  "path": "superset/security/manager.py",
+  "qualname": "_saved_sql_expressions",
+  "role": "changed",
+  "features": []
+ },
+ {
+  "id": "superset/security/manager.py::query_context_modified",
+  "path": "superset/security/manager.py",
+  "qualname": "query_context_modified",
+  "role": "changed",
+  "features": []
+ }
+]
